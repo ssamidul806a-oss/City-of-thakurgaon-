@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7df6">
+<title>বন্ধুদের আড্ডা</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #777;
+    --me: #2f7df6;
+    --me-text: #fff;
+    --other: #e6e8ec;
+    --line: #ddd;
+    --danger: #e74c3c;
+    --success: #27ae60;
+  }
+  body.dark {
+    --bg: #121316;
+    --card: #1c1e22;
+    --text: #eee;
+    --muted: #999;
+    --me: #2f7df6;
+    --me-text: #fff;
+    --other: #2a2d33;
+    --line: #333;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Noto Sans Bengali", "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [hidden] { display: none !important; }
+
+  /* ===== Login ===== */
+  #login {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 40px 20px 30px;
+  }
+  #login h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #login p {
+    color: var(--muted);
+    margin: 0 0 28px;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  label {
+    display: block;
+    font-size: 14px;
+    margin: 16px 0 6px;
+    font-weight: 500;
+  }
+  input {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: var(--me); }
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .row input { flex: 1; }
+  .btn-secondary {
+    background: var(--other);
+    color: var(--text);
+    padding: 0 14px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  button {
+    font-size: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--me);
+    color: #fff;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity .15s;
+  }
+  button:active { opacity: .85; }
+  #login button.primary {
+    width: 100%;
+    margin-top: 24px;
+    font-size: 17px;
+  }
+  .theme-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--line);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  /* ===== Chat ===== */
+  #chat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  header .info { flex: 1; min-width: 0; }
+  header b { font-size: 16px; display: block; }
+  header small {
+    color: var(--muted);
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .header-actions button {
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .header-actions button:hover { background: var(--other); }
+
+  #onlineBar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #onlineBar .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  #onlineUsers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .user-chip {
+    background: var(--other);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+
+  #list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scroll-behavior: smooth;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 9px 13px;
+    border-radius: 16px;
+    background: var(--other);
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    position: relative;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .msg.me {
+    align-self: flex-end;
+    background: var(--me);
+    color: var(--me-text);
+    border-bottom-right-radius: 4px;
+  }
+  .msg:not(.me) { border-bottom-left-radius: 4px; }
+  .msg .who {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: .8;
+    margin-bottom: 3px;
+  }
+  .msg .time {
+    font-size: 11px;
+    opacity: .6;
+    margin-top: 4px;
+    text-align: right;
+  }
+  .msg .del {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    background: rgba(0,0,0,.25);
+    color: #fff;
+    border: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .msg.me:hover .del,
+  .msg.me:active .del { opacity: 1; }
+  #empty {
+    color: var(--muted);
+    text-align: center;
+    margin: 50px 20px 0;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  #typing {
+    padding: 4px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 22px;
+    font-style: italic;
+  }
+
+  #error {
+    color: var(--danger);
+    font-size: 13px;
+    padding: 6px 16px;
+    text-align: center;
+  }
+
+  form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  form input { flex: 1; border-radius: 24px; padding: 12px 16px; }
+  form button {
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<button class="theme-btn" id="themeBtn" title="থিম পরিবর্তন">🌙</button>
+
+<div id="login">
+  <h1>💬 বন্ধুদের আড্ডা</h1>
+  <p>নাম আর গ্রুপের কোড দিয়ে ঢোকো। একই কোড দিলে বন্ধুরা একই চ্যাটে আসবে।</p>
+
+  <label for="name">তোমার নাম</label>
+  <input id="name" maxlength="24" autocomplete="off" placeholder="যেমন: সাধু">
+
+  <label for="room">গ্রুপের কোড</label>
+  <div class="row">
+    <input id="room" maxlength="40" autocomplete="off" placeholder="যেমন: amader-adda">
+    <button type="button" class="btn-secondary" id="randomBtn">র‍্যান্ডম</button>
+  </div>
+
+  <button class="primary" id="join">ঢোকো</button>
+</div>
+
+<div id="chat" hidden>
+  <header>
+    <div class="info">
+      <b>বন্ধুদের আড্ডা</b>
+      <small id="roomLabel"></small>
+    </div>
+    <div class="header-actions">
+      <button id="copyBtn" title="কোড কপি">📋</button>
+      <button id="leave">বের হও</button>
+    </div>
+  </header>
+
+  <div id="onlineBar">
+    <span class="dot"></span>
+    <span id="onlineCount">অনলাইন: ০</span>
+    <div id="onlineUsers"></div>
+  </div>
+
+  <div id="list">
+    <div id="empty">এখনও কোনো মেসেজ নেই।<br>প্রথম মেসেজটা তুমিই দাও! 👋</div>
+  </div>
+
+  <div id="typing"></div>
+  <div id="error" hidden></div>
+
+  <form id="form">
+    <input id="text" maxlength="1000" placeholder="মেসেজ লেখো..." autocomplete="off">
+    <button type="submit" title="পাঠাও">➤</button>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, doc, setDoc, deleteDoc,
+  query, orderBy, limitToLast, onSnapshot, serverTimestamp,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== তোমার Firebase কনফিগ (আগেরটাই রাখা হয়েছে) ======
+const firebaseConfig = {
+  apiKey: "AIzaSyA4AOgoMd4ihyV6ywzV50LAWOTsLK_62fM",
+  authDomain: "our-brother-53ddc.firebaseapp.com",
+  projectId: "our-brother-53ddc",
+  storageBucket: "our-brother-53ddc.firebasestorage.app",
+  messagingSenderId: "825467554311",
+  appId: "1:825467554311:web:e5f646a851b39f6adab8a2"
+};
+// ========================================================
+
+const $ = id => document.getElementById(id);
+let db = null;
+let unsubMsg = null;
+let unsubPresence = null;
+let unsubTyping = null;
+let me = null;
+let currentRoom = null;
+let presenceInterval = null;
+let typingTimeout = null;
+let isTyping = false;
+
+function store(key, val) {
+  try {
+    if (val === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, val);
+  } catch (e) { return null; }
+}
+
+// Unique user id
+let uid = store("uid");
+if (!uid) {
+  uid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  store("uid", uid);
+}
+
+// Restore previous values
+$("name").value = store("name") || "";
+$("room").value = store("room") || "";
+
+// Theme
+function applyTheme() {
+  const dark = store("theme") === "dark";
+  document.body.classList.toggle("dark", dark);
+  $("themeBtn").textContent = dark ? "☀️" : "🌙";
+}
+applyTheme();
+$("themeBtn").onclick = () => {
+  const next = document.body.classList.contains("dark") ? "light" : "dark";
+  store("theme", next);
+  applyTheme();
+};
+
+// Toast
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function showError(msg) {
+  const e = $("error");
+  e.textContent = msg || "";
+  e.hidden = !msg;
+}
+
+// Random room code
+$("randomBtn").onclick = () => {
+  const words = ["adda", "bondhu", "thakur", "gaon", "chat", "dost", "mela", "club", "group", "room"];
+  const w = words[Math.floor(Math.random() * words.length)];
+  const n = Math.floor(100 + Math.random() * 900);
+  $("room").value = w + n;
+};
+
+// Join
+function join() {
+  const name = $("name").value.trim();
+  let room = $("room").value.trim().toLowerCase();
+  room = room.replace(/[^a-z0-9\u0980-\u09FF_-]/g, "");
+  if (!name || !room) {
+    alert("নাম আর গ্রুপের কোড দুটোই লিখতে হবে।");
+    return;
+  }
+  if (!firebaseConfig.apiKey) {
+    alert("Firebase কনফিগ সেট করা নেই।");
+    return;
+  }
+
+  me = name;
+  currentRoom = room;
+  store("name", name);
+  store("room", room);
+
+  if (!db) db = getFirestore(initializeApp(firebaseConfig));
+
+  $("roomLabel").textContent = "কোড: " + room + " · তুমি: " + name;
+  $("login").hidden = true;
+  $("chat").hidden = false;
+
+  listenMessages(room);
+  startPresence(room);
+  listenTyping(room);
+}
+
+$("join").onclick = join;
+$("room").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") $("room").focus(); });
+
+// Copy room code
+$("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(currentRoom);
+    toast("কোড কপি হয়েছে: " + currentRoom);
+  } catch {
+    toast("কপি করা যায়নি");
+  }
+};
+
+// Leave
+$("leave").onclick = () => {
+  stopPresence();
+  if (unsubMsg) { unsubMsg(); unsubMsg = null; }
+  if (unsubPresence) { unsubPresence(); unsubPresence = null; }
+  if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+  clearTyping();
+  $("chat").hidden = true;
+  $("login").hidden = false;
+  currentRoom = null;
+};
+
+// ===== Messages =====
+function listenMessages(room) {
+  if (unsubMsg) unsubMsg();
+  const q = query(
+    collection(db, "rooms", room, "messages"),
+    orderBy("createdAt"),
+    limitToLast(200)
+  );
+  unsubMsg = onSnapshot(q, snap => {
+    const list = $("list");
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 140;
+    list.innerHTML = "";
+
+    if (snap.empty) {
+      const e = document.createElement("div");
+      e.id = "empty";
+      e.innerHTML = "এখনও কোনো মেসেজ নেই।<br>প্রথম মেসেজটা তুমিই দাও! 👋";
+      list.appendChild(e);
+    } else {
+      snap.forEach(d => {
+        const m = d.data({ serverTimestamps: "estimate" });
+        const box = document.createElement("div");
+        box.className = "msg" + (m.uid === uid ? " me" : "");
+        box.dataset.id = d.id;
+
+        if (m.uid !== uid) {
+          const w = document.createElement("div");
+          w.className = "who";
+          w.textContent = m.name || "অজানা";
+          box.appendChild(w);
+        }
+
+        const t = document.createElement("div");
+        t.textContent = m.text;
+        box.appendChild(t);
+
+        const tm = document.createElement("div");
+        tm.className = "time";
+        tm.textContent = m.createdAt
+          ? m.createdAt.toDate().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })
+          : "";
+        box.appendChild(tm);
+
+        // Delete button for own messages
+        if (m.uid === uid) {
+          const del = document.createElement("button");
+          del.className = "del";
+          del.innerHTML = "×";
+          del.title = "মুছে ফেলো";
+          del.onclick = async (e) => {
+            e.stopPropagation();
+            if (!confirm("মেসেজ মুছে ফেলবে?")) return;
+            try {
+              await deleteDoc(doc(db, "rooms", room, "messages", d.id));
+            } catch (err) {
+              console.error(err);
+              toast("মুছা যায়নি");
+            }
+          };
+          box.appendChild(del);
+        }
+
+        list.appendChild(box);
+      });
+    }
+
+    if (nearBottom) list.scrollTop = list.scrollHeight;
+    showError("");
+  }, err => {
+    console.error(err);
+    showError("মেসেজ লোড হচ্ছে না। Firestore Rules চেক করো।");
+  });
+}
+
+// Send message
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("text");
+  const text = input.value.trim();
+  if (!text || !currentRoom) return;
+  input.value = "";
+  clearTyping();
+
+  try {
+    await addDoc(collection(db, "rooms", currentRoom, "messages"), {
+      text,
+      name: me,
+      uid,
+      createdAt: serverTimestamp()
+    });
+    const list = $("list");
+    list.scrollTop = list.scrollHeight;
+  } catch (err) {
+    console.error(err);
+    input.value = text;
+    showError("মেসেজ পাঠানো যায়নি। ইন্টারনেট ও Rules চেক করো।");
+  }
+});
+
+// ===== Presence (Online users) =====
+function startPresence(room) {
+  stopPresence();
+  const ref = doc(db, "rooms", room, "presence", uid);
+
+  const update = () => {
+    setDoc(ref, {
+      name: me,
+      uid,
+      lastSeen: serverTimestamp()
+    }, { merge: true }).catch(console.error);
+  };
+  update();
+  presenceInterval = setInterval(update, 15000); // every 15s
+
+  // Listen to others
+  if (unsubPresence) unsubPresence();
+  unsubPresence = onSnapshot(collection(db, "rooms", room, "presence"), snap => {
+    const now = Date.now();
+    const online = [];
+    snap.forEach(d => {
+      const data = d.data({ serverTimestamps: "estimate" });
+      if (!data.lastSeen) return;
+      const age = now - data.lastSeen.toDate().getTime();
+      if (age < 45000) { // active in last 45 seconds
+        online.push({ name: data.name || "অজানা", uid: data.uid });
+      }
+    });
+
+    $("onlineCount").textContent = "অনলাইন: " + online.length;
+    const box = $("onlineUsers");
+    box.innerHTML = "";
+    online.forEach(u => {
+      const chip = document.createElement("span");
+      chip.className = "user-chip";
+      chip.textContent = u.name + (u.uid === uid ? " (তুমি)" : "");
+      box.appendChild(chip);
+    });
+  });
+}
+
+function stopPresence() {
+  if (presenceInterval) {
+    clearInterval(presenceInterval);
+    presenceInterval = null;
+  }
+  if (currentRoom && db) {
+    deleteDoc(doc(db, "rooms", currentRoom, "presence", uid)).catch(() => {});
+  }
+}
+
+// Clean presence on page close
+window.addEventListener("beforeunload", () => {
+  if (currentRoom && db) {
+    // Best effort
+    navigator.sendBeacon && navigator.sendBeacon("about:blank");
+    deleteDoc(doc(db, "rooms", currentRoom, "presence", uid)).catch(() => {});
+  }
+});
+
+// ===== Typing indicator =====
+function listenTyping(room) {
+  if (unsubTyping) unsubTyping();
+  unsubTyping = onSnapshot(collection(db, "rooms", room, "typing"), snap => {
+    const names = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.uid !== uid && data.name) names.push(data.name);
+    });
+    const el = $("typing");
+    if (names.length === 0) {
+      el.textContent = "";
+    } else if (names.length === 1) {
+      el.textContent = names[0] + " লিখছে...";
+    } else {
+      el.textContent = names.slice(0, 2).join(", ") + (names.length > 2 ? " এবং অন্যরা" : "") + " লিখছে...";
+    }
+  });
+}
+
+function setTyping(active) {
+  if (!currentRoom || !db || !me) return;
+  const ref = doc(db, "rooms", currentRoom, "typing", uid);
+  if (active) {
+    setDoc(ref, { name: me, uid, at: serverTimestamp() }).catch(() => {});
+  } else {
+    deleteDoc(ref).catch(() => {});
+  }
+}
+
+function clearTyping() {
+  if (typingTimeout) clearTimeout(typingTimeout);
+  if (isTyping) {
+    isTyping = false;
+    setTyping(false);
+  }
+}
+
+$("text").addEventListener("input", () => {
+  if (!currentRoom) return;
+  if (!isTyping) {
+    isTyping = true;
+    setTyping(true);
+  }
+  if (typingTimeout) clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    isTyping = false;
+    setTyping(false);
+  }, 2500);
+});
+
+// Auto focus
+$("name").focus();
+</script>
+</body>
+</html>
